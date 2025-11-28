@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es-BO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Jorge Gonzales — Otorrinolaringólogo</title>
+    <meta name="description" content="Atención personalizada en consulta, cirugía y emergencias para oído, nariz y garganta. Agenda tu cita en Cochabamba, Sacaba o Quillacollo.">
+    <meta name="author" content="Dr. Jorge Gonzales">
+    
+    <!-- Tailwind CSS (Framework para estilos rápidos y responsivos) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (Iconografía ligera) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configuración de Colores Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A3C5E',    // Navy Blue
+                        secondary: '#00C1DE',  // Cyan
+                        dark: '#0D181C',       // Dark tone
+                        light: '#FFFFFF',      // White
+                        accent: '#F3F4F6'      // Light Gray for backgrounds
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- ESTILOS CSS PERSONALIZADOS (Copiar a styles.css en producción) -->
+    <style>
+        /* Tipografía Base */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #0D181C;
+            background-color: #FFFFFF;
+        }
+
+        /* Transiciones suaves */
+        .btn {
+            transition: all 0.15s ease-in-out;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Utilidades para ocultar/mostrar vistas (Router simple) */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- MEJORA: Estilos de Impresión Robustos --- */
+        @media print {
+            @page { size: A4; margin: 1cm; }
+            
+            /* Ocultar todo por defecto */
+            body > * {
+                display: none !important;
+            }
+
+            /* Mostrar solo el contenedor de la aplicación y el área de impresión */
+            body, html {
+                height: auto;
+                overflow: visible;
+                background: white;
+            }
+
+            /* Asegurar que el app container sea visible para que print-area se vea */
+            #app {
+                display: block !important;
+            }
+
+            /* Ocultar todo DENTRO de app excepto print-area */
+            #app > *:not(#print-area) {
+                display: none !important;
+            }
+
+            /* Estilos específicos del área de impresión */
+            #print-area {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                border: none;
+                box-shadow: none;
+                background-color: white;
+                z-index: 9999;
+            }
+
+            /* Ocultar elementos marcados como no-print */
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Botón Flotante Móvil */
+        .mobile-cta {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .mobile-cta {
+                display: block;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                z-index: 50;
+                padding: 1rem;
+                background: white;
+                box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- HEADER / NAVEGACIÓN -->
+    <header class="bg-white shadow-md sticky top-0 z-40 no-print">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" onclick="router.navigate('/')" class="flex items-center gap-2 text-primary font-bold text-xl md:text-2xl">
+                <i data-lucide="activity" class="text-secondary w-8 h-8"></i>
+                Dr. Jorge Gonzales
+            </a>
+
+            <!-- Menú Escritorio -->
+            <nav class="hidden lg:flex items-center gap-6 font-medium text-gray-600">
+                <a href="#" onclick="router.navigate('/')" class="hover:text-primary transition">Inicio</a>
+                <a href="#" onclick="router.navigate('/sobre')" class="hover:text-primary transition">Sobre el Doctor</a>
+                <a href="#" onclick="router.navigate('/servicios')" class="hover:text-primary transition">Servicios</a>
+                <a href="#" onclick="router.navigate('/ubicacion')" class="hover:text-primary transition">Ubicación</a>
+                <a href="#" onclick="router.navigate('/blog')" class="hover:text-primary transition">Blog</a>
+                <a href="#" onclick="router.navigate('/testimonios')" class="hover:text-primary transition">Testimonios</a>
+                <a href="#" onclick="router.navigate('/contacto')" class="hover:text-primary transition">Contacto</a>
+            </nav>
+
+            <!-- Botón CTA Escritorio -->
+            <div class="hidden lg:block">
+                <button onclick="router.navigate('/agendar')" class="btn bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-opacity-90 shadow-lg">
+                    Agendar Cita
+                </button>
+            </div>
+
+            <!-- Botón Hamburguesa Móvil -->
+            <button class="lg:hidden text-primary" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" class="w-8 h-8"></i>
+            </button>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-100 p-4 absolute w-full shadow-lg flex-col gap-4 z-50">
+            <a href="#" onclick="router.navigate('/')" class="block py-2 text-gray-700">Inicio</a>
+            <a href="#" onclick="router.navigate('/sobre')" class="block py-2 text-gray-700">Sobre el Doctor</a>
+            <a href="#" onclick="router.navigate('/servicios')" class="block py-2 text-gray-700">Servicios</a>
+            <a href="#" onclick="router.navigate('/agendar')" class="block py-2 text-secondary font-bold">Agendar Cita</a>
+            <a href="#" onclick="router.navigate('/ubicacion')" class="block py-2 text-gray-700">Ubicación</a>
+            <a href="#" onclick="router.navigate('/blog')" class="block py-2 text-gray-700">Blog</a>
+            <a href="#" onclick="router.navigate('/testimonios')" class="block py-2 text-gray-700">Testimonios</a>
+            <a href="#" onclick="router.navigate('/contacto')" class="block py-2 text-gray-700">Contacto</a>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL DE VISTAS -->
+    <main id="app" class="flex-grow">
+        <!-- El contenido se inyectará aquí mediante JavaScript -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-primary text-white pt-10 pb-6 mt-auto no-print">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <!-- Columna 1 -->
+            <div>
+                <h3 class="font-bold text-xl mb-4 text-secondary">Contacto Rápido</h3>
+                <p class="mb-2 flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> 76953411</p>
+                <p class="mb-2 flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> contacto@drjorgegonzales.bo</p>
+                <p class="text-sm text-gray-300 mt-2">Atención de emergencias según disponibilidad.</p>
+            </div>
+            <!-- Columna 2 -->
+            <div>
+                <h3 class="font-bold text-xl mb-4 text-secondary">Enlaces Útiles</h3>
+                <ul class="space-y-2">
+                    <li><a href="#" onclick="router.navigate('/')" class="hover:text-secondary">Inicio</a></li>
+                    <li><a href="#" onclick="router.navigate('/servicios')" class="hover:text-secondary">Servicios</a></li>
+                    <li><a href="#" onclick="router.navigate('/agendar')" class="hover:text-secondary">Agendar Cita</a></li>
+                    <li><a href="#" onclick="router.navigate('/faq')" class="hover:text-secondary">Preguntas Frecuentes</a></li>
+                    <li><a href="#" onclick="router.navigate('/admin')" class="text-xs text-gray-500 hover:text-white mt-4 block">Acceso Admin</a></li>
+                </ul>
+            </div>
+            <!-- Columna 3 -->
+            <div>
+                <h3 class="font-bold text-xl mb-4 text-secondary">Síguenos</h3>
+                <div class="flex gap-4">
+                    <a href="https://wa.me/59176953411" target="_blank" class="bg-white text-primary p-2 rounded-full hover:bg-secondary hover:text-white transition">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://www.facebook.com/profile.php?id=100091953513958" class="bg-white text-primary p-2 rounded-full hover:bg-secondary hover:text-white transition">
+                        <i data-lucide="facebook" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://www.instagram.com/otorrinodr.gonzales?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="bg-white text-primary p-2 rounded-full hover:bg-secondary hover:text-white transition">
+                        <i data-lucide="instagram" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 pt-6 text-center text-sm text-gray-400">
+            <p>&copy;  Dr. Jorge Gonzales.</p>
+            <div class="mt-2 space-x-4">
+                <a href="#" class="hover:text-white">Política de Privacidad</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón Flotante Móvil -->
+    <div class="mobile-cta md:hidden no-print">
+        <button onclick="router.navigate('/agendar')" class="w-full bg-secondary text-white font-bold py-3 rounded-lg shadow-lg">
+            Agendar Cita
+        </button>
+    </div>
+
+    <!-- JAVASCRIPT (LÓGICA DE LA APLICACIÓN) -->
+    <script>
+        // --- 1. DATA & CONSTANTS ---
+        const SITE_DATA = {
+            whatsapp: "59176953411",
+            // LÍNEAS 240-244: Define la URL de la imagen (imageUrl) y el enlace real de Google Maps (mapLink)
+            locations: [
+                { id: "sacaba", name: "Clínica Arévalo (Sacaba)", mapLink: "https://maps.app.goo.gl/enlace_real_sacaba", days: [2, 4], hours: "14:00 - 16:00", dayNames: "Martes y jueves", imageUrl: "https://placehold.co/600x400/2A3C5E/FFFFFF?text=FOTO+AREVALO" }, 
+                { id: "quillacollo", name: "Clínica Morales (Quillacollo)", mapLink: "https://maps.app.goo.gl/enlace_real_quillacollo", days: [1, 3, 5], hours: "14:00 - 16:00", dayNames: "Lunes, miércoles y viernes", imageUrl: "https://placehold.co/600x400/00C1DE/0D181C?text=FOTO+MORALES" }, 
+                { id: "cordes", name: "Caja Cordes (Cochabamba)", mapLink: "https://maps.app.goo.gl/enlace_real_cordes", days: [1, 2, 3, 4, 5], hours: "10:00 - 12:00 y 18:00 - 19:30", dayNames: "Lunes a Viernes", imageUrl: "https://placehold.co/600x400/0D181C/FFFFFF?text=FOTO+CORDES" }
+            ],
+            services: {
+                oido: [
+                    { title: "Trastornos de la audición y equilibrio", desc: "Diagnóstico y tratamiento de pérdida auditiva y vértigo." },
+                    { title: "Enfermedades del oído", desc: "Otitis, otitis crónica, colesteatoma." },
+                    { title: "Cirugía de oído", desc: "Timpanoplastia, mastoidectomía (según necesidad)." },
+                    { title: "Limpieza de oídos", desc: "Extracción segura de cerumen." },
+                    { title: "Extracción de cuerpos extraños", desc: "Procedimiento ambulatorio." }
+                ],
+                nariz: [
+                    { title: "Rinitis alérgica", desc: "Diagnóstico y tratamiento médico y de desensibilización." },
+                    { title: "Trastornos del olfato", desc: "Evaluación y rehabilitación olfatoria." },
+                    { title: "Sangrado nasal", desc: "Manejo y prevención." },
+                    { title: "Cirugía de nariz y senos paranasales", desc: "Cirugía funcional y endoscópica." },
+                    { title: "Sinusitis", desc: "Tratamiento médico y quirúrgico." }
+                ],
+                garganta: [
+                    { title: "Cirugía de amígdalas y adenoides", desc: "Técnicas modernas y recuperación." },
+                    { title: "Ronquido", desc: "Diagnóstico y tratamiento (dispositivos, cirugía si necesario)." },
+                    { title: "Trastornos respiratorios superiores", desc: "Tratamiento integral." }
+                ],
+                cirugia: [
+                    { title: "Cirugías programadas", desc: "Planificación preoperatoria y postoperatorio." },
+                    { title: "Atención de emergencias ORL", desc: "Disponibilidad según horarios y sede." }
+                ]
+            },
+            blog: [
+                { slug: "protege-tu-audicion", title: "Protege tu audición — VOLUMEN RESPONSABLE", date: "20 Oct 2024", content: "La pérdida auditiva inducida por ruido es prevenible. Evita el uso prolongado de audífonos a alto volumen. La regla 60/60 sugiere usar el volumen al 60% por no más de 60 minutos." },
+                { slug: "lavados-nasales", title: "Despeja tu nariz con LAVADOS NASALES", date: "15 Oct 2024", content: "Los lavados con solución salina ayudan a limpiar el moco y alérgenos. Usa agua destilada o hervida con sal sin yodo. Inclina la cabeza y respira por la boca durante el proceso." },
+                { slug: "adios-ronquidos", title: "Duerme y dile adiós a los ronquidos", date: "10 Oct 2024", content: "Roncar no es normal. Puede ser señal de apnea del sueño. Bajar de peso, dormir de lado y evitar el alcohol antes de dormir ayuda, pero consulta si te despiertas cansado." },
+                { slug: "limpieza-oidos", title: "¿Cuándo debo limpiar mis oídos?", date: "05 Oct 2024", content: "El oído se limpia solo. No uses hisopos, ya que empujan la cera hacia adentro. Solo limpia la parte externa con una toalla. Si sientes taponamiento, acude a consulta." },
+                { slug: "sinusitis", title: "Sinusitis: señales y tratamiento", date: "01 Oct 2024", content: "Dolor facial, congestión y moco espeso son síntomas. Si dura más de 10 días, puede ser bacteriana y requerir antibióticos. La hidratación es clave." },
+                { slug: "sangrado-nasal", title: "Sangrado nasal: primeros auxilios", date: "28 Sep 2024", content: "Inclínate hacia adelante (no atrás) y presiona la parte blanda de la nariz por 10 minutos. Si no para, busca ayuda médica urgente." }
+            ]
+        };
+
+        // --- 2. STATE MANAGEMENT ---
+        const db = {
+            getAppointments: () => JSON.parse(localStorage.getItem('appointments')) || [],
+            addAppointment: (apt) => {
+                const list = db.getAppointments();
+                list.push({ ...apt, id: Date.now(), status: 'Confirmada', created_at: new Date().toISOString() });
+                localStorage.setItem('appointments', JSON.stringify(list));
+                return list[list.length - 1]; 
+            },
+            getTestimonials: () => JSON.parse(localStorage.getItem('testimonials')) || [
+                { name: "Ana P.", stars: 5, text: "Excelente atención del Dr. Gonzales, muy paciente con mi hijo.", date: "2023-09-10", status: "approved" },
+                { name: "Carlos M.", stars: 5, text: "Me solucionó un problema de vértigo que tenía hace años.", date: "2023-10-05", status: "approved" },
+                { name: "Luisa R.", stars: 4, text: "Muy profesional, la clínica Arévalo es cómoda.", date: "2023-11-20", status: "approved" }
+            ],
+            addTestimonial: (testimonio) => {
+                const list = db.getTestimonials();
+                list.push({ ...testimonio, status: 'pending', date: new Date().toISOString().split('T')[0] });
+                localStorage.setItem('testimonials', JSON.stringify(list));
+            }
+        };
+
+        // --- 3. COMPONENTS & VIEWS ---
+
+        const Views = {
+            home: () => `
+                <!-- Hero: Layout ajustado con flex-col-reverse para imagen arriba en móvil -->
+                <section class="bg-gradient-to-r from-primary to-[#1a263e] text-white py-20 px-4">
+                    <div class="container mx-auto flex flex-col-reverse lg:flex-row items-center gap-12">
+                        <!-- Texto (En móvil se verá abajo por flex-col-reverse, en PC a la izquierda) -->
+                        <div class="lg:w-1/2 space-y-6 text-center lg:text-left z-10">
+                            <h1 class="text-4xl md:text-5xl font-bold leading-tight">Dr. Jorge Gonzales — Especialista en Otorrinolaringología</h1>
+                            <h2 class="text-xl md:text-2xl text-secondary font-light">Consulta, Cirugía y Atención de Emergencias en Oído, Nariz y Garganta.</h2>
+                            <p class="text-gray-300">Atención personalizada para toda la familia.</p>
+                            <div class="flex flex-col sm:flex-row gap-4 pt-4 justify-center lg:justify-start">
+                                <button onclick="router.navigate('/agendar')" class="btn bg-secondary text-white px-8 py-3 rounded-lg font-bold text-lg hover:bg-opacity-90 shadow-lg">Agendar Cita</button>
+                                <button onclick="router.navigate('/contacto')" class="btn border border-white text-white px-8 py-3 rounded-lg font-medium hover:bg-white hover:text-primary">Emergencias</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Imagen (En móvil se verá arriba, en PC a la derecha) -->
+                        <div class="lg:w-1/2 flex justify-center z-10">
+                            <div class="w-64 h-64 md:w-80 md:h-80 bg-gray-300 rounded-full border-4 border-secondary overflow-hidden shadow-2xl relative">
+                                <!-- LÍNEA 317: URL de la imagen del Doctor -->
+                                <img src="img1.jpg" alt="Dr. Jorge Gonzales" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Horarios Rápidos -->
+                <section class="bg-gray-100 py-8 border-b border-gray-200">
+                    <div class="container mx-auto px-4 text-center">
+                        <h3 class="text-primary font-bold mb-4 uppercase tracking-wide text-sm">Horarios de Atención</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div class="bg-white p-3 rounded shadow-sm"><strong>SACABA:</strong> Martes y jueves 14:00 – 16:00</div>
+                            <div class="bg-white p-3 rounded shadow-sm"><strong>QUILLACOLLO:</strong> Lun, Mié, Vie 14:00 – 16:00</div>
+                            <div class="bg-white p-3 rounded shadow-sm"><strong>COCHABAMBA:</strong> Lun-Vie 10-12 / 18-19:30</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Servicios Resumen -->
+                <section class="py-16 bg-white">
+                    <div class="container mx-auto px-4">
+                        <h2 class="text-3xl font-bold text-primary text-center mb-10">Servicios Principales</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${['Cirugía de Nariz', 'Limpieza de Oídos', 'Tratamiento de Ronquido', 'Rinitis Alérgica', 'Vértigo y Equilibrio', 'Cirugía de Amígdalas'].map(s => `
+                                <div onclick="router.navigate('/servicios')" class="p-6 border border-gray-100 rounded-xl shadow-sm hover:shadow-md cursor-pointer transition bg-gray-50 group">
+                                    <div class="text-secondary mb-3 group-hover:scale-110 transition-transform"><i data-lucide="check-circle" class="w-8 h-8"></i></div>
+                                    <h3 class="font-bold text-lg text-primary">${s}</h3>
+                                    <p class="text-gray-500 text-sm mt-2">Diagnóstico y tratamiento especializado.</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="text-center mt-10">
+                            <button onclick="router.navigate('/servicios')" class="text-secondary font-bold hover:underline">Ver todos los servicios &rarr;</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Testimonios Preview -->
+                <section class="py-16 bg-accent">
+                    <div class="container mx-auto px-4">
+                        <h2 class="text-3xl font-bold text-primary text-center mb-10">Lo que dicen nuestros pacientes</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            ${db.getTestimonials().filter(t => t.status === 'approved').slice(0,3).map(t => `
+                                <div class="bg-white p-6 rounded-lg shadow">
+                                    <div class="flex text-yellow-400 mb-2">${'★'.repeat(t.stars)}</div>
+                                    <p class="text-gray-600 italic mb-4">"${t.text}"</p>
+                                    <p class="font-bold text-primary text-sm">- ${t.name}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="text-center mt-8">
+                            <button onclick="router.navigate('/testimonios')" class="btn bg-white border border-gray-300 px-6 py-2 rounded-lg text-gray-700 hover:bg-gray-50">Leer más testimonios</button>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            about: () => `
+                <section class="py-16 bg-white">
+                    <div class="container mx-auto px-4 max-w-4xl">
+                        <h1 class="text-4xl font-bold text-primary mb-2">Sobre el Doctor</h1>
+                        <h2 class="text-xl text-secondary mb-8">Más de 10 años de experiencia en otorrinolaringología.</h2>
+                        
+                        <div class="prose prose-lg text-gray-700 space-y-4">
+                            <p>El Dr. Jorge Gonzales es médico cirujano especializado en Otorrinolaringología con más de 10 años de experiencia. Estudió en la Universidad Mayor de San Simón y realizó su especialidad en la Clínica Los Olivos.</p>
+                            <p>Atiende en Clínica Arévalo, Clínica Morales y Caja Cordes, brindando atención en consulta, cirugía y emergencias. Su práctica se enfoca en cirugía funcional de nariz, manejo de trastornos del equilibrio, cirugía de oído y tratamiento integral de patologías de oído, nariz y garganta.</p>
+                            
+                            <div class="bg-accent p-6 rounded-xl mt-8">
+                                <h3 class="font-bold text-primary mb-3">Especialidades</h3>
+                                <p>Cirugía funcional de nariz, manejo de trastornos del equilibrio, cirugía de oído, trastornos de olfato, rinitis alérgica, sinusitis, cirugía de amígdalas y adenoides, extracción de cuerpos extraños, limpieza de oídos, sangrado nasal y ronquido.</p>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6 mt-8">
+                                <div>
+                                    <h4 class="font-bold text-primary">Afiliaciones</h4>
+                                    <ul class="list-disc list-inside ml-2">
+                                        <li>Clínica Arévalo</li>
+                                        <li>Clínica Morales</li>
+                                        <li>Caja Cordes</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-primary">Formación</h4>
+                                    <ul class="list-disc list-inside ml-2">
+                                        <li>Universidad Mayor de San Simón</li>
+                                        <li>Especialidad: Clínica Los Olivos</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 flex gap-4">
+                            <button onclick="router.navigate('/agendar')" class="btn bg-primary text-white px-8 py-3 rounded-lg font-bold">Agendar Cita</button>
+                            <button onclick="router.navigate('/ubicacion')" class="btn border border-gray-300 px-8 py-3 rounded-lg">Ver Horarios y Sedes</button>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            services: () => {
+                let html = `
+                    <section class="py-12 bg-gray-50">
+                    <div class="container mx-auto px-4">
+                        <h1 class="text-4xl font-bold text-primary text-center mb-12">Nuestros Servicios</h1>
+                `;
+                const cats = [
+                    { key: 'oido', label: 'OÍDO', icon: 'ear' },
+                    { key: 'nariz', label: 'NARIZ', icon: 'smile' },
+                    { key: 'garganta', label: 'GARGANTA', icon: 'mic-2' },
+                    { key: 'cirugia', label: 'CIRUGÍAS Y EMERGENCIAS', icon: 'activity' }
+                ];
+
+                cats.forEach(cat => {
+                    html += `
+                        <div class="mb-12">
+                            <h2 class="text-2xl font-bold text-secondary mb-6 flex items-center gap-2 border-b border-gray-200 pb-2">
+                                <i data-lucide="${cat.icon}"></i> ${cat.label}
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${SITE_DATA.services[cat.key].map(srv => `
+                                    <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition border border-gray-100 flex flex-col justify-between">
+                                        <div>
+                                            <h3 class="font-bold text-lg text-primary mb-2">${srv.title}</h3>
+                                            <p class="text-gray-600 text-sm mb-4">${srv.desc}</p>
+                                        </div>
+                                        <button onclick="router.goToBooking('${srv.title}')" class="text-secondary font-bold text-sm hover:text-primary self-start mt-auto flex items-center gap-1">
+                                            Agendar este servicio <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div></section>`;
+                return html;
+            },
+
+            ubicacion: () => `
+                <section class="py-12 bg-white">
+                    <div class="container mx-auto px-4">
+                        <h1 class="text-4xl font-bold text-primary text-center mb-12">Nuestras Ubicaciones</h1>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            ${SITE_DATA.locations.map(loc => `
+                                <div class="bg-gray-50 rounded-xl overflow-hidden shadow border border-gray-200">
+                                    <!-- LÍNEA 416: URL de la imagen de la clínica (definida en SITE_DATA.locations) -->
+                                    <div class="h-48 bg-gray-300 overflow-hidden">
+                                        <img src="punto.png" alt="Vista exterior de ${loc.name}" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="p-6">
+                                        <h3 class="font-bold text-xl text-primary mb-2">${loc.name}</h3>
+                                        <p class="text-sm font-semibold text-secondary mb-4">${loc.hours}</p>
+                                        <!-- LÍNEA 422: Enlace para Abrir en Google Maps (definido en SITE_DATA.locations) -->
+                                        <a href="https://maps.app.goo.gl/REGB5UVosxLRbteC8" target="_blank" class="block w-full text-center bg-white border border-primary text-primary py-2 rounded hover:bg-primary hover:text-white transition">
+                                            Abrir en Google Maps
+                                        </a>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            contacto: () => `
+                <section class="py-12 bg-gray-50">
+                    <div class="container mx-auto px-4 max-w-2xl">
+                        <h1 class="text-3xl font-bold text-primary mb-6 text-center">Contáctanos</h1>
+                        
+                        <div class="bg-white p-8 rounded-xl shadow mb-8 text-center">
+                            <p class="text-gray-600 mb-2">Para emergencias o consultas rápidas:</p>
+                            <p class="text-3xl font-bold text-primary mb-4">76953411</p>
+                            <a href="https://wa.me/59176953411" target="_blank" class="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-lg font-bold hover:opacity-90">
+                                <i data-lucide="message-circle"></i> Abrir WhatsApp
+                            </a>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-xl shadow">
+                            <h2 class="text-xl font-bold mb-4">Envíanos un mensaje</h2>
+                            <form onsubmit="alert('Mensaje enviado (simulado). Gracias.'); return false;" class="space-y-4">
+                                <input type="text" placeholder="Nombre completo" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none">
+                                <input type="email" placeholder="Correo electrónico" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none">
+                                <input type="tel" placeholder="Teléfono" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none">
+                                <textarea placeholder="Mensaje" rows="4" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none"></textarea>
+                                <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded hover:opacity-90">Enviar Mensaje</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            faq: () => `
+                <section class="py-16 bg-white">
+                    <div class="container mx-auto px-4 max-w-3xl">
+                        <h1 class="text-3xl font-bold text-primary text-center mb-10">Preguntas Frecuentes</h1>
+                        <div class="space-y-6">
+                            <div class="border-b border-gray-200 pb-4">
+                                <h3 class="font-bold text-lg text-primary mb-2">¿Cuánto dura una consulta?</h3>
+                                <p class="text-gray-600">La consulta general tiene una duración aproximada de 30 minutos. Las consultas para procedimientos o cirugías tienen tiempos distintos y se coordinarán al programar.</p>
+                            </div>
+                            <div class="border-b border-gray-200 pb-4">
+                                <h3 class="font-bold text-lg text-primary mb-2">¿Atiende a niños?</h3>
+                                <p class="text-gray-600">Sí, el Dr. Jorge Gonzales atiende pacientes de todas las edades, incluidos niños. Indique la edad del paciente al reservar la cita.</p>
+                            </div>
+                            <div class="border-b border-gray-200 pb-4">
+                                <h3 class="font-bold text-lg text-primary mb-2">¿Cuáles son los métodos de pago?</h3>
+                                <p class="text-gray-600">Aceptamos efectivo, transferencias bancarias y pagos con QR. Para cirugías o procedimientos, consulte las opciones de pago en la recepción.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            blog: () => `
+                <section class="py-16 bg-gray-50">
+                    <div class="container mx-auto px-4">
+                        <h1 class="text-3xl font-bold text-primary text-center mb-10">Blog de Salud ORL</h1>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            ${SITE_DATA.blog.map(post => `
+                                <article class="bg-white rounded-xl shadow overflow-hidden hover:shadow-lg transition flex flex-col">
+                                    <div class="p-6 flex-grow">
+                                        <div class="text-xs text-secondary font-bold mb-2 uppercase">${post.date}</div>
+                                        <h2 class="font-bold text-xl text-primary mb-3 leading-tight">${post.title}</h2>
+                                        <p class="text-gray-600 text-sm line-clamp-3">${post.content}</p>
+                                    </div>
+                                    <div class="p-6 pt-0 mt-auto">
+                                        <button onclick="router.openArticle('${post.slug}')" class="text-primary font-bold hover:underline">Leer más</button>
+                                    </div>
+                                </article>
+                            `).join('')}
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            testimonios: () => `
+                <section class="py-16 bg-white">
+                    <div class="container mx-auto px-4 max-w-4xl">
+                        <h1 class="text-3xl font-bold text-primary text-center mb-10">Testimonios</h1>
+                        
+                        <!-- Lista -->
+                        <div class="grid gap-6 mb-12">
+                            ${db.getTestimonials().filter(t => t.status === 'approved').map(t => `
+                                <div class="bg-gray-50 p-6 rounded-lg border border-gray-100">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <div class="flex text-yellow-400 mb-2 text-lg">${'★'.repeat(t.stars)}</div>
+                                            <p class="text-gray-700 italic text-lg mb-2">"${t.text}"</p>
+                                            <p class="font-bold text-primary">— ${t.name}</p>
+                                        </div>
+                                        <span class="text-xs text-gray-400">${t.date}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Formulario -->
+                        <div class="bg-primary text-white p-8 rounded-xl">
+                            <h3 class="text-xl font-bold mb-4">Deja tu testimonio</h3>
+                            <form id="testimonialForm" onsubmit="router.submitTestimonial(event)" class="space-y-4">
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <input type="text" name="name" placeholder="Tu nombre" required class="w-full p-3 rounded text-gray-900">
+                                    <select name="stars" class="w-full p-3 rounded text-gray-900">
+                                        <option value="5">★★★★★ Excelente</option>
+                                        <option value="4">★★★★ Muy bueno</option>
+                                        <option value="3">★★★ Bueno</option>
+                                        <option value="2">★★ Regular</option>
+                                        <option value="1">★ Malo</option>
+                                    </select>
+                                </div>
+                                <textarea name="text" placeholder="Tu experiencia..." rows="3" required class="w-full p-3 rounded text-gray-900"></textarea>
+                                <button type="submit" class="bg-secondary text-white font-bold py-2 px-6 rounded hover:bg-opacity-90">Enviar Reseña</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            agendar: (preService = '') => {
+                const today = new Date().toISOString().split('T')[0];
+                
+                return `
+                <section class="py-12 bg-gray-50 min-h-screen">
+                    <div class="container mx-auto px-4 max-w-2xl">
+                        <h1 class="text-3xl font-bold text-primary text-center mb-2">Agenda Online</h1>
+                        <p class="text-center text-gray-600 mb-8">Reserva tu cita en 3 simples pasos. Cancelación gratuita hasta 24h antes.</p>
+
+                        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                            <form id="bookingForm" onsubmit="router.processBooking(event)">
+                                <!-- Paso 1: Sede y Servicio -->
+                                <div class="space-y-4 mb-6">
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">1. Selecciona la Sede</label>
+                                        <select id="sedeSelect" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none" onchange="router.updateCalendar(this.value)">
+                                            <option value="">-- Elegir Sede --</option>
+                                            ${SITE_DATA.locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('')}
+                                        </select>
+                                        <div id="scheduleInfo" class="text-xs text-secondary mt-1 font-semibold"></div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">2. Servicio</label>
+                                        <select name="servicio" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none">
+                                            <option value="">-- Elegir Servicio --</option>
+                                            <optgroup label="Oído">
+                                                ${SITE_DATA.services.oido.map(s => `<option value="${s.title}" ${preService === s.title ? 'selected' : ''}>${s.title}</option>`).join('')}
+                                            </optgroup>
+                                            <optgroup label="Nariz">
+                                                ${SITE_DATA.services.nariz.map(s => `<option value="${s.title}" ${preService === s.title ? 'selected' : ''}>${s.title}</option>`).join('')}
+                                            </optgroup>
+                                            <optgroup label="Garganta">
+                                                ${SITE_DATA.services.garganta.map(s => `<option value="${s.title}" ${preService === s.title ? 'selected' : ''}>${s.title}</option>`).join('')}
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Paso 2: Fecha y Hora -->
+                                <div class="grid grid-cols-2 gap-4 mb-6">
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">Fecha</label>
+                                        <!-- Línea 607: Input de fecha con fecha mínima de hoy -->
+                                        <input type="date" id="dateInput" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none" disabled min="${today}">
+                                        <div id="dateError" class="text-red-500 text-xs mt-1 font-semibold hidden"></div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">Hora</label>
+                                        <select id="timeInput" required class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-secondary outline-none" disabled>
+                                            <option value="">-- Hora --</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Paso 3: Datos Personales -->
+                                <div class="space-y-4 mb-6 border-t border-gray-100 pt-4">
+                                    <label class="block text-sm font-bold text-gray-700">3. Tus Datos</label>
+                                    <input type="text" name="fullname" placeholder="Nombre Completo (Obligatorio)" required class="w-full p-3 border border-gray-300 rounded">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <input type="text" name="ci" placeholder="C.I. / Cédula" class="w-full p-3 border border-gray-300 rounded">
+                                        <input type="tel" name="phone" placeholder="Celular (Obligatorio)" required class="w-full p-3 border border-gray-300 rounded">
+                                    </div>
+                                    <input type="email" name="email" placeholder="Correo electrónico (Opcional)" class="w-full p-3 border border-gray-300 rounded">
+                                    <textarea name="obs" placeholder="Motivo de consulta / Observaciones" rows="2" class="w-full p-3 border border-gray-300 rounded"></textarea>
+                                </div>
+
+                                <!-- Legal -->
+                                <div class="mb-6 flex items-start gap-2">
+                                    <input type="checkbox" required id="legalCheck" class="mt-1">
+                                    <label for="legalCheck" class="text-sm text-gray-600">Acepto la política de privacidad y entiendo que puedo cancelar gratis hasta 24 horas antes.</label>
+                                </div>
+
+                                <button type="submit" class="w-full bg-primary text-white font-bold py-4 rounded-lg shadow-lg hover:bg-opacity-90 transition transform hover:scale-[1.01]">CONFIRMAR CITA</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                `;
+            },
+
+            success: (aptId) => {
+                const apt = db.getAppointments().find(a => a.id == aptId);
+                if (!apt) return `<div class="text-center p-10">Error: Cita no encontrada.</div>`;
+                
+                const waMsg = `Hola Dr. Jorge Gonzales, he realizado una reserva de cita:\n\nPaciente: ${apt.fullname}\nFecha: ${apt.date}\nHora: ${apt.time}\nSede: ${SITE_DATA.locations.find(l=>l.id===apt.sede).name}\n\nQuedo a la espera de su confirmación.`;
+                const waLink = `https://wa.me/59176953411?text=${encodeURIComponent(waMsg)}`; 
+
+                return `
+                <section class="py-16 bg-white flex items-center justify-center min-h-[60vh]">
+                    <div class="text-center max-w-lg px-4">
+                        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i data-lucide="check" class="w-10 h-10"></i>
+                        </div>
+                        <h1 class="text-3xl font-bold text-primary mb-2">¡Reserva Registrada!</h1>
+                        <p class="text-gray-600 mb-8">Por favor, confirma tu cita enviando el mensaje al Doctor.</p>
+                        
+                        <div class="bg-gray-50 p-6 rounded-lg text-left mb-8 border border-gray-200">
+                            <p><strong>Paciente:</strong> ${apt.fullname}</p>
+                            <p><strong>Fecha:</strong> ${apt.date} a las ${apt.time}</p>
+                            <p><strong>Sede:</strong> ${SITE_DATA.locations.find(l=>l.id===apt.sede).name}</p>
+                            <p><strong>Servicio:</strong> ${apt.service}</p>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <a href="${waLink}" target="_blank" class="btn bg-[#25D366] text-white py-4 rounded-lg font-bold flex items-center justify-center gap-2 text-lg shadow-md hover:bg-opacity-90 animate-pulse">
+                                <i data-lucide="message-circle" class="w-6 h-6"></i> CONFIRMAR CITA POR WHATSAPP
+                            </a>
+                            <button onclick="router.printTicket(${apt.id})" class="btn border border-gray-300 text-gray-600 py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-gray-50">
+                                <i data-lucide="printer" class="w-5 h-5"></i> Descargar Ficha
+                            </button>
+                            <button onclick="router.navigate('/')" class="text-gray-500 hover:text-primary text-sm mt-2">Volver al Inicio</button>
+                        </div>
+                    </div>
+                </section>
+                `;
+            },
+
+            admin: () => `
+                <section class="py-12 bg-gray-100 min-h-screen">
+                    <div class="container mx-auto px-4">
+                        <div class="flex justify-between items-center mb-8">
+                            <h1 class="text-2xl font-bold text-primary">Panel Administrativo</h1>
+                            <button onclick="router.navigate('/')" class="text-sm text-gray-600 underline">Salir</button>
+                        </div>
+
+                        <!-- Citas -->
+                        <div class="bg-white rounded-lg shadow p-6 mb-8 overflow-x-auto">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i data-lucide="calendar"></i> Próximas Citas</h2>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-600 text-sm">
+                                        <th class="p-3">Fecha</th>
+                                        <th class="p-3">Hora</th>
+                                        <th class="p-3">Paciente</th>
+                                        <th class="p-3">Sede</th>
+                                        <th class="p-3">Servicio</th>
+                                        <th class="p-3">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    ${db.getAppointments().length === 0 ? '<tr><td colspan="6" class="p-4 text-center text-gray-500">No hay citas registradas.</td></tr>' : 
+                                      db.getAppointments().sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).map(a => `
+                                        <tr class="border-t border-gray-100">
+                                            <td class="p-3">${a.date}</td>
+                                            <td class="p-3">${a.time}</td>
+                                            <td class="p-3 font-medium">${a.fullname}<br><span class="text-xs text-gray-500">${a.phone}</span></td>
+                                            <td class="p-3">${a.sede}</td>
+                                            <td class="p-3 truncate max-w-[150px]">${a.service}</td>
+                                            <td class="p-3">
+                                                <button onclick="router.printTicket(${a.id})" class="text-primary hover:underline text-xs">Ficha</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Testimonios Pendientes -->
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i data-lucide="star"></i> Moderar Testimonios</h2>
+                            <div class="space-y-4">
+                                ${db.getTestimonials().filter(t => t.status === 'pending').length === 0 ? '<p class="text-gray-500 text-sm">No hay testimonios pendientes.</p>' : 
+                                  db.getTestimonials().filter(t => t.status === 'pending').map((t, idx) => `
+                                    <div class="border p-4 rounded flex justify-between items-center">
+                                        <div>
+                                            <p class="font-bold">${t.name} <span class="text-yellow-500">${'★'.repeat(t.stars)}</span></p>
+                                            <p class="text-sm text-gray-600">"${t.text}"</p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button onclick="router.approveTestimonial('${t.text}')" class="text-green-600 font-bold text-sm border border-green-600 px-3 py-1 rounded hover:bg-green-50">Aprobar</button>
+                                            <button class="text-red-600 text-sm hover:underline">Borrar</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            printTicket: (id) => {
+                const apt = db.getAppointments().find(a => a.id == id);
+                if (!apt) return `<h1>Error</h1>`;
+                const locName = SITE_DATA.locations.find(l=>l.id===apt.sede).name;
+                
+                return `
+                <div id="print-area" class="bg-white p-10 max-w-[21cm] mx-auto text-black">
+                    <div class="flex justify-between items-start border-b-2 border-primary pb-4 mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-primary">Dr. Jorge Gonzales</h1>
+                            <p class="text-sm">Otorrinolaringólogo</p>
+                            <p class="text-xs text-gray-500 mt-1">Cel: 76953411</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold text-gray-200">FICHA DE CITA</div>
+                            <p class="text-sm text-gray-600">ID: #${apt.id}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-y-6 text-sm mb-8">
+                        <div>
+                            <p class="font-bold text-gray-500 uppercase text-xs">Paciente</p>
+                            <p class="text-lg">${apt.fullname}</p>
+                        </div>
+                         <div>
+                            <p class="font-bold text-gray-500 uppercase text-xs">Cédula de Identidad</p>
+                            <p class="text-lg">${apt.ci || '-'}</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-500 uppercase text-xs">Fecha</p>
+                            <p class="text-lg font-bold">${apt.date}</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-500 uppercase text-xs">Hora</p>
+                            <p class="text-lg font-bold">${apt.time}</p>
+                        </div>
+                        <div class="col-span-2">
+                            <p class="font-bold text-gray-500 uppercase text-xs">Sede</p>
+                            <p class="text-lg">${locName}</p>
+                        </div>
+                         <div class="col-span-2">
+                            <p class="font-bold text-gray-500 uppercase text-xs">Servicio / Motivo</p>
+                            <p class="text-lg">${apt.service}</p>
+                            <p class="text-gray-600 italic mt-1">${apt.obs || ''}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-100 p-4 rounded border border-gray-300 text-sm mb-8">
+                        <p class="font-bold mb-1">Instrucciones:</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Por favor llegue 10 minutos antes de su hora programada.</li>
+                            <li>Traiga estudios previos si los tiene.</li>
+                            <li>Uso de barbijo obligatorio si presenta síntomas respiratorios.</li>
+                            <li>Cancelación gratuita hasta 24 horas antes.</li>
+                        </ul>
+                    </div>
+
+                    <div class="text-center mt-12 pt-8 border-t border-gray-200">
+                        <p class="font-bold text-primary">Dr. Jorge Gonzales</p>
+                        <p class="text-xs text-gray-500">Gracias por su confianza</p>
+                    </div>
+
+                    <div class="mt-8 text-center no-print">
+                        <button onclick="window.print()" class="bg-primary text-white px-6 py-2 rounded font-bold">IMPRIMIR AHORA</button>
+                        <button onclick="router.navigate('/')" class="ml-4 text-gray-600 underline">Volver</button>
+                    </div>
+                </div>
+                `;
+            },
+            
+            article: (slug) => {
+                const art = SITE_DATA.blog.find(a => a.slug === slug);
+                if(!art) return router.navigate('/blog');
+                return `
+                <section class="py-16 bg-white min-h-screen">
+                    <div class="container mx-auto px-4 max-w-3xl">
+                        <button onclick="router.navigate('/blog')" class="text-secondary mb-4 flex items-center gap-1 font-medium"><i data-lucide="arrow-left" class="w-4 h-4"></i> Volver al blog</button>
+                        <h1 class="text-4xl font-bold text-primary mb-2">${art.title}</h1>
+                        <p class="text-gray-500 mb-8">Publicado el ${art.date} • Por Dr. Jorge Gonzales</p>
+                        <div class="prose prose-lg text-gray-800">
+                            <p class="text-xl leading-relaxed mb-6">${art.content}</p>
+                            <p class="mb-4">Este es un artículo completo (placeholder). Aquí iría el contenido detallado sobre la estructura solicitada: introducción, causas, tratamiento y prevención.</p>
+                            <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-secondary my-8">
+                                <h3 class="font-bold text-primary mb-2">¿Necesitas evaluación?</h3>
+                                <p class="mb-4">Si presentas síntomas similares, no dudes en consultar.</p>
+                                <button onclick="router.navigate('/agendar')" class="bg-primary text-white px-4 py-2 rounded font-bold text-sm">Agendar Cita</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                `;
+            }
+        };
+
+        // --- 4. ROUTER LOGIC ---
+        const router = {
+            currentPath: '/',
+            
+            navigate: (path) => {
+                router.currentPath = path;
+                window.scrollTo(0, 0);
+                const app = document.getElementById('app');
+                
+                // Toggle Mobile menu off
+                document.getElementById('mobile-menu').classList.add('hidden');
+
+                // Simple Routing Switch
+                if (path === '/') app.innerHTML = Views.home();
+                else if (path === '/sobre') app.innerHTML = Views.about();
+                else if (path === '/servicios') app.innerHTML = Views.services();
+                else if (path === '/ubicacion') app.innerHTML = Views.ubicacion();
+                else if (path === '/contacto') app.innerHTML = Views.contacto();
+                else if (path === '/faq') app.innerHTML = Views.faq();
+                else if (path === '/blog') app.innerHTML = Views.blog();
+                else if (path === '/testimonios') app.innerHTML = Views.testimonios();
+                else if (path === '/agendar') app.innerHTML = Views.agendar();
+                else if (path === '/admin') {
+                     // Simple Mock Auth
+                     const pass = prompt("Ingrese contraseña de administrador:");
+                     if(pass === "admin123") app.innerHTML = Views.admin();
+                     else { alert("Acceso denegado"); router.navigate('/'); }
+                }
+                else {
+                    app.innerHTML = Views.home();
+                }
+
+                // Re-init Icons
+                lucide.createIcons();
+            },
+
+            goToBooking: (serviceName) => {
+                router.currentPath = '/agendar';
+                document.getElementById('app').innerHTML = Views.agendar(serviceName);
+                window.scrollTo(0,0);
+            },
+
+            openArticle: (slug) => {
+                document.getElementById('app').innerHTML = Views.article(slug);
+                window.scrollTo(0,0);
+            },
+
+            // LÍNEA 630: Lógica actualizada para restringir días
+            updateCalendar: (locationId) => {
+                const loc = SITE_DATA.locations.find(l => l.id === locationId);
+                const dateInput = document.getElementById('dateInput');
+                const timeInput = document.getElementById('timeInput');
+                const infoDiv = document.getElementById('scheduleInfo');
+                const errorDiv = document.getElementById('dateError');
+
+                if (!loc) {
+                    dateInput.disabled = true;
+                    timeInput.disabled = true;
+                    infoDiv.innerText = '';
+                    errorDiv.classList.add('hidden');
+                    return;
+                }
+
+                dateInput.disabled = false;
+                timeInput.disabled = false;
+                infoDiv.innerText = `Horarios disponibles: ${loc.dayNames}, ${loc.hours}`;
+                
+                // Limpiar valores previos
+                dateInput.value = '';
+                timeInput.innerHTML = '<option value="">-- Hora --</option>';
+                errorDiv.classList.add('hidden');
+
+                // Add event listener to date input to validate day of week
+                dateInput.onchange = function() {
+                    // La fecha viene en formato 'YYYY-MM-DD'
+                    const d = new Date(this.value + 'T00:00:00'); // Añadir T00:00:00 para evitar problemas de zona horaria
+                    const dayOfWeek = d.getUTCDay(); // 0 (Domingo) a 6 (Sábado)
+                    
+                    if (!loc.days.includes(dayOfWeek)) {
+                        // Día no disponible: Limpiar el campo y mostrar error
+                        errorDiv.innerHTML = `❌ El ${d.toLocaleDateString('es-ES', { weekday: 'long' })} no hay atención en ${loc.name}. Por favor elija un día disponible.`;
+                        errorDiv.classList.remove('hidden');
+                        this.value = '';
+                        timeInput.innerHTML = '<option value="">-- Hora --</option>';
+                        return;
+                    }
+
+                    // Si es un día válido, ocultar error y generar slots
+                    errorDiv.classList.add('hidden');
+
+                    let slots = [];
+                    // Mock logic for slots based on location
+                    if (locationId === 'cordes') {
+                        // Morning and Evening (30 min slot + 10 min buffer = 40 min interval)
+                        ['10:00','10:40','11:20','18:00','18:40'].forEach(t => slots.push(t));
+                    } else {
+                        // Afternoon only
+                        ['14:00','14:40','15:20'].forEach(t => slots.push(t));
+                    }
+                    
+                    timeInput.innerHTML = slots.map(t => `<option value="${t}">${t}</option>`).join('');
+                };
+            },
+
+            processBooking: (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = {
+                    sede: document.getElementById('sedeSelect').value,
+                    service: formData.get('servicio'),
+                    date: document.getElementById('dateInput').value,
+                    time: document.getElementById('timeInput').value,
+                    fullname: formData.get('fullname'),
+                    ci: formData.get('ci'),
+                    phone: formData.get('phone'),
+                    email: formData.get('email'),
+                    obs: formData.get('obs')
+                };
+
+                // Simulate API call
+                const newApt = db.addAppointment(data);
+                document.getElementById('app').innerHTML = Views.success(newApt.id);
+                window.scrollTo(0,0);
+                lucide.createIcons();
+            },
+
+            printTicket: (id) => {
+                document.getElementById('app').innerHTML = Views.printTicket(id);
+            },
+
+            submitTestimonial: (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                db.addTestimonial({
+                    name: formData.get('name'),
+                    stars: parseInt(formData.get('stars')),
+                    text: formData.get('text')
+                });
+                alert("Gracias por tu opinión. Tu testimonio está pendiente de aprobación.");
+                router.navigate('/testimonios');
+            },
+
+            approveTestimonial: (text) => {
+                let list = db.getTestimonials();
+                let item = list.find(t => t.text === text);
+                if(item) item.status = 'approved';
+                localStorage.setItem('testimonials', JSON.stringify(list));
+                document.getElementById('app').innerHTML = Views.admin();
+                lucide.createIcons();
+            }
+        };
+
+        // --- 5. INITIALIZATION ---
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            router.navigate('/');
+        });
+
+    </script>
+</body>
+</html>
